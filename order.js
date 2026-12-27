@@ -1,8 +1,8 @@
 (function(){
 var KEY='dw-order-v1';
 function zh(){try{return localStorage.getItem('lang')==='zh'}catch(e){return false}}
-var T={en:{order:'Order List',add:'Add to Order',qty:'Qty',empty:'No items selected yet. Enter a quantity on any product and add it.',total:'Total',pcs:'pcs',warn:function(a,b){return 'Minimum order: 100 pcs mixed + USD 1,000. Still need '+a+' pcs / $'+b+'.'},ok:'Minimum order reached: 100 pcs + USD 1,000 ✓',csv:'Export CSV (opens in Excel)',wa:'Send via WhatsApp',del:'Remove',added:'Added ✓',item:'Item',price:'Unit Price',sub:'Subtotal'},
-zh:{order:'采购单',add:'加入采购单',qty:'数量',empty:'还没选款。在任意商品下输数量加入采购单。',total:'合计',pcs:'件',warn:function(a,b){return '起订提示：100 件可混款 + 1,000 美元，还差 '+a+' 件 / $'+b+'。'},ok:'已达到 100 件 + 1,000 美元起订线 ✓',csv:'导出表格 CSV（Excel 可打开）',wa:'通过 WhatsApp 发给我们',del:'删',added:'已加入 ✓',item:'货号',price:'单价',sub:'小计'}};
+var T={en:{order:'Order List',add:'Add to Order',qty:'Qty',empty:'No items selected yet. Enter a quantity on any product and add it.',total:'Total',pcs:'pcs',warn:function(a,b){return 'Minimum order: 100 pcs mixed + USD 1,000. Still need '+a+' pcs / $'+b+'.'},ok:'Minimum order reached: 100 pcs + USD 1,000 ✓',csv:'Export CSV (opens in Excel)',wa:'Send via WhatsApp',del:'Remove',clear:'Clear All',clearAsk:'Clear the whole order list?',added:'Added ✓',item:'Item',price:'Unit Price',sub:'Subtotal'},
+zh:{order:'采购单',add:'加入采购单',qty:'数量',empty:'还没选款。在任意商品下输数量加入采购单。',total:'合计',pcs:'件',warn:function(a,b){return '起订提示：100 件可混款 + 1,000 美元，还差 '+a+' 件 / $'+b+'。'},ok:'已达到 100 件 + 1,000 美元起订线 ✓',csv:'导出表格 CSV（Excel 可打开）',wa:'通过 WhatsApp 发给我们',del:'删',clear:'清空全部',clearAsk:'确定清空整个采购单吗？',added:'已加入 ✓',item:'货号',price:'单价',sub:'小计'}};
 function t(){return zh()?T.zh:T.en}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
 var cart=load();
@@ -12,7 +12,7 @@ css.textContent='#dwOrderBtn{position:fixed;top:52px;right:14px;z-index:999;back
 +'#dwDrawer{position:fixed;right:0;top:0;height:100dvh;width:min(430px,95vw);background:#fff;z-index:1000;box-shadow:-8px 0 30px rgba(0,0,0,.2);transform:translateX(105%);transition:.25s;padding:18px;overflow:auto;box-sizing:border-box;font-family:inherit}'
 +'#dwDrawer.open{transform:none}#dwDrawer table{width:100%;border-collapse:collapse;font-size:14px}#dwDrawer td,#dwDrawer th{border-bottom:1px solid #eee;padding:8px 4px;text-align:left;vertical-align:top}'
 +'.dwBtn{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:6px;background:#a83ec9;color:#fff;font-weight:700;cursor:pointer;font-size:15px}'
-+'.dwBtn2{background:#202020}.dwWarn{background:#fff4e5;padding:10px;border-radius:6px;margin-top:12px;font-size:14px}.dwOk{background:#e8f7ee}'
++'.dwBtn2{background:#202020}.dwClear{background:#fff;color:#c00;border:1px solid #e3b3b3}.dwWarn{background:#fff4e5;padding:10px;border-radius:6px;margin-top:12px;font-size:14px}.dwOk{background:#e8f7ee}'
 +'.dwQty{width:48px;padding:6px 2px;border:1px solid #ccc;border-left:0;border-right:0;border-radius:0;text-align:center;font-size:15px;box-sizing:border-box;-moz-appearance:textfield;appearance:textfield}'
 +'.dwQty::-webkit-outer-spin-button,.dwQty::-webkit-inner-spin-button,.dwRow input::-webkit-outer-spin-button,.dwRow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}'
 +'.dwDel{color:#c00;background:none;border:0;cursor:pointer}'
@@ -41,9 +41,11 @@ function render(){
   +'<h2 style="margin-top:0">'+L.order+'</h2>'
   +(rows?'<table><tr><th>'+L.item+'</th><th>'+L.qty+'</th><th>'+L.sub+'</th><th></th></tr>'+rows+'</table>':'<p>'+L.empty+'</p>')
   +warn+'<h3>'+L.total+': '+tt.pcs+' '+L.pcs+' · $'+tt.sum.toFixed(2)+'</h3>'
+  +(rows?'<button class="dwBtn dwClear" id="dwClear">'+L.clear+'</button>':'')
   +'<button class="dwBtn" id="dwCsv">'+L.csv+'</button>'
   +'<button class="dwBtn dwBtn2" id="dwWa">'+L.wa+'</button>';
  document.getElementById('dwClose').onclick=function(){drawer.classList.remove('open')};
+ var clr=document.getElementById('dwClear');if(clr)clr.onclick=function(){if(confirm(t().clearAsk)){cart={};save()}};
  document.getElementById('dwCsv').onclick=exportCSV;
  document.getElementById('dwWa').onclick=sendWA;
  drawer.querySelectorAll('.dwQty').forEach(function(inp){inp.onchange=function(){var v=parseInt(inp.value)||0;if(v<=0)delete cart[inp.dataset.k];else cart[inp.dataset.k].qty=v;save()}});
