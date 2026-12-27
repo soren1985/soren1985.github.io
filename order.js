@@ -48,7 +48,7 @@ function render(){
  document.getElementById('dwWa').onclick=sendWA;
  drawer.querySelectorAll('.dwQty').forEach(function(inp){inp.onchange=function(){var v=parseInt(inp.value)||0;if(v<=0)delete cart[inp.dataset.k];else cart[inp.dataset.k].qty=v;save()}});
  drawer.querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){cart[b.dataset.inc].qty+=1;save()}});
- drawer.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){var it=cart[b.dataset.dec];it.qty=Math.max(1,it.qty-1);save()}});
+ drawer.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){var it=cart[b.dataset.dec];it.qty-=1;if(it.qty<=0)delete cart[b.dataset.dec];save()}});
  drawer.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delete cart[b.dataset.del];save()}});
 }
 function exportCSV(){
@@ -73,16 +73,17 @@ document.querySelectorAll('.pcard').forEach(function(card){
  var model=modelEl?modelEl.textContent.replace(/^Item No\.?:\s*/,'').split('·')[0].trim():name;
  var key=page+'|'+model+'|'+name;
  var row=document.createElement('div');row.className='dwRow';
- row.innerHTML='<span class="dwStep"><button type="button" class="dwMinus" aria-label="Decrease quantity">−</button><input type="number" inputmode="numeric" min="1" value="20" aria-label="Quantity"><button type="button" class="dwPlus" aria-label="Increase quantity">+</button></span><button class="dwAdd"></button>';
+ row.innerHTML='<span class="dwStep"><button type="button" class="dwMinus" aria-label="Decrease quantity">−</button><input type="number" inputmode="numeric" min="0" value="0" aria-label="Quantity"><button type="button" class="dwPlus" aria-label="Increase quantity">+</button></span><button class="dwAdd"></button>';
  var addBtn=row.querySelector('.dwAdd'),inp=row.querySelector('input');
- row.querySelector('.dwMinus').onclick=function(){inp.value=Math.max(1,(parseInt(inp.value)||1)-1)};
+ row.querySelector('.dwMinus').onclick=function(){inp.value=Math.max(0,(parseInt(inp.value)||0)-1)};
  row.querySelector('.dwPlus').onclick=function(){inp.value=(parseInt(inp.value)||0)+1};
- inp.onchange=function(){inp.value=Math.max(1,parseInt(inp.value)||1)};
+ inp.onchange=function(){inp.value=Math.max(0,parseInt(inp.value)||0)};
  function label(){addBtn.textContent=t().add}label();
  addBtn.onclick=function(){
-  var q=Math.max(1,parseInt(inp.value)||1);
+  var q=parseInt(inp.value)||0;
+  if(q<=0){inp.focus();inp.select();inp.style.borderColor='#c00';setTimeout(function(){inp.style.borderColor=''},1500);return}
   if(cart[key])cart[key].qty+=q;else cart[key]={model:model,name:name,price:price,qty:q};
-  save();addBtn.textContent=t().added;setTimeout(label,1200);drawer.classList.add('open');
+  save();inp.value=0;addBtn.textContent=t().added;setTimeout(label,1200);drawer.classList.add('open');
  };
  var host=card.querySelector('.pinfo')||card;host.appendChild(row);
 });
