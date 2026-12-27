@@ -13,8 +13,12 @@ css.textContent='#dwOrderBtn{position:fixed;top:52px;right:14px;z-index:999;back
 +'#dwDrawer.open{transform:none}#dwDrawer table{width:100%;border-collapse:collapse;font-size:14px}#dwDrawer td,#dwDrawer th{border-bottom:1px solid #eee;padding:8px 4px;text-align:left;vertical-align:top}'
 +'.dwBtn{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:6px;background:#a83ec9;color:#fff;font-weight:700;cursor:pointer;font-size:15px}'
 +'.dwBtn2{background:#202020}.dwWarn{background:#fff4e5;padding:10px;border-radius:6px;margin-top:12px;font-size:14px}.dwOk{background:#e8f7ee}'
-+'.dwQty{width:64px;padding:6px;border:1px solid #ccc;border-radius:5px}.dwDel{color:#c00;background:none;border:0;cursor:pointer}'
-+'.dwRow{display:flex;gap:8px;margin-top:10px}.dwRow input{width:72px;padding:9px;border:1px solid #ccc;border-radius:6px;font-size:16px;box-sizing:border-box}'
++'.dwQty{width:48px;padding:6px 2px;border:1px solid #ccc;border-left:0;border-right:0;border-radius:0;text-align:center;font-size:15px;box-sizing:border-box;-moz-appearance:textfield;appearance:textfield}'
++'.dwQty::-webkit-outer-spin-button,.dwQty::-webkit-inner-spin-button,.dwRow input::-webkit-outer-spin-button,.dwRow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}'
++'.dwDel{color:#c00;background:none;border:0;cursor:pointer}'
++'.dwStep{display:inline-flex;align-items:stretch;flex:none}.dwStep button{width:30px;border:1px solid #ccc;background:#f4f1ed;color:#6D3891;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}'
++'.dwStep button:hover{background:#eadcf5}.dwStep button:active{background:#d9bdf0}.dwStep .dwMinus{border-radius:6px 0 0 6px}.dwStep .dwPlus{border-radius:0 6px 6px 0}'
++'.dwRow{display:flex;gap:8px;margin-top:10px}.dwRow .dwStep button{width:34px;min-height:42px}.dwRow input{width:56px;padding:9px 2px;border:1px solid #ccc;border-left:0;border-right:0;border-radius:0;font-size:16px;text-align:center;box-sizing:border-box;-moz-appearance:textfield;appearance:textfield}'
 +'.dwAdd{flex:1;background:#6D3891;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;padding:10px 4px}';
 document.head.appendChild(css);
 var btn=document.createElement('button');btn.id='dwOrderBtn';document.body.appendChild(btn);
@@ -28,7 +32,7 @@ function render(){
  var rows='';
  for(var k in cart){var it=cart[k];
   rows+='<tr><td><b>'+esc(it.model)+'</b><br><small>'+esc(it.name)+'<br>$'+it.price.toFixed(2)+'</small></td>'
-  +'<td><input class="dwQty" type="number" min="0" value="'+it.qty+'" data-k="'+esc(k)+'"></td>'
+  +'<td><span class="dwStep"><button type="button" class="dwMinus" data-dec="'+esc(k)+'" aria-label="Decrease quantity">−</button><input class="dwQty" type="number" inputmode="numeric" min="1" value="'+it.qty+'" data-k="'+esc(k)+'" aria-label="Quantity"><button type="button" class="dwPlus" data-inc="'+esc(k)+'" aria-label="Increase quantity">+</button></span></td>'
   +'<td>$'+(it.qty*it.price).toFixed(2)+'</td>'
   +'<td><button class="dwDel" data-del="'+esc(k)+'">'+L.del+'</button></td></tr>';}
  var warn=(tt.pcs<100||tt.sum<1000)?'<div class="dwWarn">'+L.warn(Math.max(0,100-tt.pcs),Math.max(0,1000-tt.sum).toFixed(2))+'</div>'
@@ -43,6 +47,8 @@ function render(){
  document.getElementById('dwCsv').onclick=exportCSV;
  document.getElementById('dwWa').onclick=sendWA;
  drawer.querySelectorAll('.dwQty').forEach(function(inp){inp.onchange=function(){var v=parseInt(inp.value)||0;if(v<=0)delete cart[inp.dataset.k];else cart[inp.dataset.k].qty=v;save()}});
+ drawer.querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){cart[b.dataset.inc].qty+=1;save()}});
+ drawer.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){var it=cart[b.dataset.dec];it.qty=Math.max(1,it.qty-1);save()}});
  drawer.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delete cart[b.dataset.del];save()}});
 }
 function exportCSV(){
@@ -67,8 +73,11 @@ document.querySelectorAll('.pcard').forEach(function(card){
  var model=modelEl?modelEl.textContent.replace(/^Item No\.?:\s*/,'').split('·')[0].trim():name;
  var key=page+'|'+model+'|'+name;
  var row=document.createElement('div');row.className='dwRow';
- row.innerHTML='<input type="number" min="1" value="20" aria-label="Quantity"><button class="dwAdd"></button>';
+ row.innerHTML='<span class="dwStep"><button type="button" class="dwMinus" aria-label="Decrease quantity">−</button><input type="number" inputmode="numeric" min="1" value="20" aria-label="Quantity"><button type="button" class="dwPlus" aria-label="Increase quantity">+</button></span><button class="dwAdd"></button>';
  var addBtn=row.querySelector('.dwAdd'),inp=row.querySelector('input');
+ row.querySelector('.dwMinus').onclick=function(){inp.value=Math.max(1,(parseInt(inp.value)||1)-1)};
+ row.querySelector('.dwPlus').onclick=function(){inp.value=(parseInt(inp.value)||0)+1};
+ inp.onchange=function(){inp.value=Math.max(1,parseInt(inp.value)||1)};
  function label(){addBtn.textContent=t().add}label();
  addBtn.onclick=function(){
   var q=Math.max(1,parseInt(inp.value)||1);
